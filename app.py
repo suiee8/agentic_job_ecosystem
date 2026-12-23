@@ -87,6 +87,7 @@ if st.button("Start Agentic Workflow"):
         st.error("Please provide a target email address for the simulation.")
     else:
         st.session_state.execution_logs = [] # clear logs for new run
+        st.session_state.pop("interview_questions", None)
         log_event("Workflow initiated.", "info")
         
         # Helper to force a re-render of logs without full rerun
@@ -179,15 +180,12 @@ if st.button("Start Agentic Workflow"):
             # Step 4: Post-Process Value
             log_event("Step 4: Generating Interview Questions...", "info")
             update_ui()
-            questions = generate_interview_questions(role)
+            st.session_state.interview_questions = generate_interview_questions(role)
             log_event("Interview Questions generated successfully.", "success")
             update_ui()
             
             st.success("Workflow completed successfully!")
             
-            with st.expander("View Interview Preparation Questions"):
-                st.markdown(questions)
-                
             # trigger rerun to update metrics
             st.rerun()
                 
@@ -199,3 +197,7 @@ else:
     # default render
     with logs_placeholder.container():
         render_logs()
+
+if st.session_state.get("interview_questions"):
+    with st.expander("View Interview Preparation Questions"):
+        st.markdown(st.session_state.interview_questions)
